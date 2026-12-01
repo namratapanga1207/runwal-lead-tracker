@@ -1,0 +1,13 @@
+{
+  "name": "runwal-lead-tracker",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npm run build -w frontend",
+    "dev": "npm run dev -w frontend"
+  },
+  "workspaces": ["frontend"],
+  "dependencies": {
+    "@vercel/node": "^5.8.26"
+  }
+}

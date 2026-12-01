@@ -5,8 +5,8 @@
       "destination": "/api/hq-launch"
     },
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
+      "source": "/api/hq-launch",
+      "destination": "/api/hq-launch"
     },
     {
       "source": "/((?!api/).*)",

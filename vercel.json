@@ -1,0 +1,20 @@
+{
+  "installCommand": "npm install --include=dev",
+  "buildCommand": "npm run build -w frontend",
+  "outputDirectory": "frontend/dist",
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/hq-launch",
+      "destination": "/api/hq-launch"
+    },
+    {
+      "source": "/api/hq-launch",
+      "destination": "/api/hq-launch"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
