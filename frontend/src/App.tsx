@@ -112,6 +112,9 @@ export default function App() {
   const [authenticated, setAuthenticated] = useState(
     () => sessionStorage.getItem(AUTH_STORAGE_KEY) === "1",
   );
+  const [authChecking, setAuthChecking] = useState(
+    () => sessionStorage.getItem(AUTH_STORAGE_KEY) !== "1",
+  );
   const [passwordInput, setPasswordInput] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [startDate, setStartDate] = useState("2026-03-10");
@@ -129,12 +132,13 @@ export default function App() {
       const res = await fetch(
         `${API_BASE}/api/report?start_date=${nextStart}&end_date=${nextEnd}`,
         {
+          credentials: "include",
           headers: { "x-dashboard-password": DASHBOARD_PASSWORD },
         },
       );
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.detail || `Request failed (${res.status})`);
+        throw new Error(body.detail || body.error || `Request failed (${res.status})`);
       }
       const data = (await res.json()) as Report;
       setReport(data);
@@ -156,6 +160,36 @@ export default function App() {
     }
     setAuthError("Incorrect password");
   }
+
+  // HQ launch sets an httpOnly cookie; probe /api/report before showing the password gate.
+  useEffect(() => {
+    if (authenticated) {
+      setAuthChecking(false);
+      return;
+    }
+    let cancelled = false;
+    ;(async () => {
+      try {
+        const res = await fetch(
+          `${API_BASE}/api/report?start_date=${startDate}&end_date=${endDate}`,
+          { credentials: "include" },
+        );
+        if (cancelled) return;
+        if (res.ok) {
+          sessionStorage.setItem(AUTH_STORAGE_KEY, "1");
+          setAuthenticated(true);
+        }
+      } catch {
+        // fall through to password gate
+      } finally {
+        if (!cancelled) setAuthChecking(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -205,26 +239,34 @@ export default function App() {
     return (
       <div className="page auth-page">
         <div className="atmosphere" aria-hidden />
-        <form className="auth-card" onSubmit={handleUnlock}>
-          <p className="eyebrow">Bot Lead Tracker</p>
-          <h1>Runwal Enterprises</h1>
-          <p className="subtitle">Enter the password to open this dashboard.</p>
-          <label>
-            Password
-            <input
-              type="password"
-              value={passwordInput}
-              onChange={(e) => {
-                setPasswordInput(e.target.value);
-                if (authError) setAuthError(null);
-              }}
-              autoFocus
-              autoComplete="current-password"
-            />
-          </label>
-          {authError && <p className="auth-error">{authError}</p>}
-          <button type="submit">Unlock</button>
-        </form>
+        {authChecking ? (
+          <div className="auth-card">
+            <p className="eyebrow">Bot Lead Tracker</p>
+            <h1>Runwal Enterprises</h1>
+            <p className="subtitle">Opening from LimeChat HQ…</p>
+          </div>
+        ) : (
+          <form className="auth-card" onSubmit={handleUnlock}>
+            <p className="eyebrow">Bot Lead Tracker</p>
+            <h1>Runwal Enterprises</h1>
+            <p className="subtitle">Enter the password to open this dashboard.</p>
+            <label>
+              Password
+              <input
+                type="password"
+                value={passwordInput}
+                onChange={(e) => {
+                  setPasswordInput(e.target.value);
+                  if (authError) setAuthError(null);
+                }}
+                autoFocus
+                autoComplete="current-password"
+              />
+            </label>
+            {authError && <p className="auth-error">{authError}</p>}
+            <button type="submit">Unlock</button>
+          </form>
+        )}
       </div>
     );
   }

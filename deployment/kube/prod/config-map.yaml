@@ -6,3 +6,12 @@ metadata:
 data:
   APP_URL: "https://runwal.limechat.ai"
   HQ_EXTERNAL_DASHBOARD_LAUNCH_SECRET: "w3SGLrecAOVZLriKKhoaCUGLMIC5N18IGN/7VRmNx9htAohq1gNjQ4IhvAJihINs"
+  METABASE_URL: "https://metabase.limechat.ai"
+  METABASE_API_KEY: "mb_FweAoeIsUieFSzse7gvCdxxZQy7l3I9VdYn3bb5fb3w="
+  ACCOUNT_ID: "28982"
+  CLICKHOUSE_DATABASE_ID: "82"
+  HDT_DATABASE_ID: "72"
+  DASHBOARD_PASSWORD: "L!M3CH@T4767"
+  # Report API is served by proxying the working Vercel /api/report until the
+  # full TypeScript report handler is bundled into this Node image.
+  API_FALLBACK_ORIGIN: "https://runwal-lead-tracker.vercel.app"
