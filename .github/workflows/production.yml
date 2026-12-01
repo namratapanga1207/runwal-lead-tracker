@@ -1,7 +1,10 @@
-name: production
+name: Production Deploy
+
+# Manual until personal repos can use LimeChat ci-runner-jk / ACR.
+# Vercel (or Render) remains the live client path; HQ EXTERNAL_DASHBOARD_URL_* can point there.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+
 jobs:
   build-prod:
     runs-on: [self-hosted, ci-runner-jk]
