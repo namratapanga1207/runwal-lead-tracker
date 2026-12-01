@@ -99,6 +99,8 @@ function resolveApiBase(): string {
 const API_BASE = resolveApiBase();
 const DASHBOARD_PASSWORD = "L!M3CH@T4767";
 const AUTH_STORAGE_KEY = "runwal_dashboard_auth";
+/** Temporary: keep the dashboard on its loading screen. Flip to false to restore. */
+const FORCE_DASHBOARD_LOADING = true;
 
 const STAGE_COLORS: Record<string, string> = {
   "Lead Confirmed": "#1f7a4d",
@@ -118,22 +120,28 @@ function formatRange(start: string, end: string) {
 
 export default function App() {
   const [authenticated, setAuthenticated] = useState(
-    () => sessionStorage.getItem(AUTH_STORAGE_KEY) === "1",
+    () => FORCE_DASHBOARD_LOADING || sessionStorage.getItem(AUTH_STORAGE_KEY) === "1",
   );
   const [authChecking, setAuthChecking] = useState(
-    () => sessionStorage.getItem(AUTH_STORAGE_KEY) !== "1",
+    () => !FORCE_DASHBOARD_LOADING && sessionStorage.getItem(AUTH_STORAGE_KEY) !== "1",
   );
   const [passwordInput, setPasswordInput] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [startDate, setStartDate] = useState("2026-03-10");
   const [endDate, setEndDate] = useState("2026-05-10");
   const [report, setReport] = useState<Report | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(FORCE_DASHBOARD_LOADING);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"summary" | "users">("summary");
   const [stageFilter, setStageFilter] = useState("All");
 
   async function loadReport(nextStart = startDate, nextEnd = endDate) {
+    if (FORCE_DASHBOARD_LOADING) {
+      setLoading(true);
+      setError(null);
+      setReport(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
