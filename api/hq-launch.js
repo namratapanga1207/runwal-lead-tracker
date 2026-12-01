@@ -1,5 +1,4 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { createHmac, timingSafeEqual } from "node:crypto";
+const { createHmac, timingSafeEqual } = require("crypto");
 
 const DASHBOARD_KEY = "runwal";
 const ACCOUNT_IDS = [28982];
@@ -11,29 +10,25 @@ function secret() {
   return (process.env.HQ_EXTERNAL_DASHBOARD_LAUNCH_SECRET || process.env.HQ_LAUNCH_SECRET || "").trim();
 }
 
-function b64url(buf: Buffer | string) {
+function b64url(buf) {
   return Buffer.from(buf).toString("base64url");
 }
 
-function verify(token: string, sec: string) {
+function verify(token, sec) {
   const parts = token.split(".");
   if (parts.length !== 3) return null;
-  const [h, p, s] = parts as [string, string, string];
+  const [h, p, s] = parts;
   const expected = createHmac("sha256", sec).update(`${h}.${p}`).digest();
   const actual = Buffer.from(s, "base64url");
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
   const payload = JSON.parse(Buffer.from(p, "base64url").toString("utf8"));
   if (payload.iss !== ISSUER || payload.aud !== AUDIENCE || payload.dash !== DASHBOARD_KEY) return null;
-  const accounts = (payload.accounts || []).filter((id: number) => ACCOUNT_IDS.includes(id));
+  const accounts = (payload.accounts || []).filter((id) => ACCOUNT_IDS.includes(id));
   if (!accounts.length) return null;
   return { email: String(payload.email || ""), accounts };
 }
 
-export default function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== "GET") {
-    res.statusCode = 405;
-    return res.end();
-  }
+module.exports = function handler(req, res) {
   const token = String(req.query.token || "");
   const next = String(req.query.next || "/");
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
@@ -57,4 +52,4 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Set-Cookie", cookie);
   res.setHeader("Location", safeNext);
   return res.end();
-}
+};
