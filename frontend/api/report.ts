@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { DASHBOARD_ACCOUNT_IDS, DASHBOARD_KEY } from "../dashboard-accounts";
-import { LAUNCH_COOKIE, launchAuthRequired, verifyLaunchToken } from "../hq-launch-core";
+import { LAUNCH_COOKIE, launchAuthRequired, verifySessionToken } from "../hq-launch-core";
 
 import { executeMetabaseQuery } from "./metabase.js";
 import {
@@ -285,7 +285,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const cookieHeader = String(req.headers.cookie || "");
     const match = cookieHeader.split(";").map((p) => p.trim()).find((p) => p.startsWith(LAUNCH_COOKIE + "="));
     const token = match ? match.slice(LAUNCH_COOKIE.length + 1) : "";
-    const verified = verifyLaunchToken(token, DASHBOARD_KEY, [...DASHBOARD_ACCOUNT_IDS]);
+    const verified = verifySessionToken(token, DASHBOARD_KEY, [...DASHBOARD_ACCOUNT_IDS]);
     if (!verified.ok) {
       return res.status(401).json({ detail: "Open this dashboard from LimeChat HQ" });
     }
