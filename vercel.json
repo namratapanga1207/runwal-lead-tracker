@@ -4,17 +4,10 @@
   "outputDirectory": "frontend/dist",
   "framework": "vite",
   "rewrites": [
-    {
-      "source": "/hq-launch",
-      "destination": "/api/hq-launch"
-    },
-    {
-      "source": "/api/hq-launch",
-      "destination": "/api/hq-launch"
-    },
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/hq-launch", "destination": "/api/hq-launch" },
+    { "source": "/api/hq-launch", "destination": "/api/hq-launch" },
+    { "source": "/api/report", "destination": "/api/report" },
+    { "source": "/api/health", "destination": "/api/health" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

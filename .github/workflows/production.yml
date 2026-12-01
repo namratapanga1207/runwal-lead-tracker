@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-prod:
-    runs-on: [self-hosted, ci-runner-jk]
+    runs-on: ci-runner-jk
     steps:
       - uses: actions/checkout@v4
       - name: Build and push runwal-dashboard:prod
@@ -18,7 +18,7 @@ jobs:
           docker push acrlcpub.azurecr.io/runwal-dashboard:prod
   deploy-prod:
     needs: build-prod
-    runs-on: [self-hosted, ci-runner-jk]
+    runs-on: ci-runner-jk
     steps:
       - uses: actions/checkout@v4
       - name: Deploy

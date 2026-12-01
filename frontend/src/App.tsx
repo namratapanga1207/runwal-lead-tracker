@@ -88,7 +88,9 @@ type Report = {
   users: UserRow[];
 };
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+// Prefer same-origin `/api/*` (Vercel + AKS). Ignore suspended Render hosts baked into old env.
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || "").trim();
+const API_BASE = /onrender\.com/i.test(rawApiBase) ? "" : rawApiBase;
 const DASHBOARD_PASSWORD = "L!M3CH@T4767";
 const AUTH_STORAGE_KEY = "runwal_dashboard_auth";
 
