@@ -99,8 +99,8 @@ function resolveApiBase(): string {
 const API_BASE = resolveApiBase();
 const DASHBOARD_PASSWORD = "L!M3CH@T4767";
 const AUTH_STORAGE_KEY = "runwal_dashboard_auth";
-/** Temporary: keep the dashboard on its loading screen. Flip to false to restore. */
-const FORCE_DASHBOARD_LOADING = true;
+/** Temporary demo gate — keep false so live metrics load after HQ launch. */
+const FORCE_DASHBOARD_LOADING = false;
 
 const STAGE_COLORS: Record<string, string> = {
   "Lead Confirmed": "#1f7a4d",
