@@ -1,0 +1,28 @@
+name: production
+on:
+  push:
+    branches: [main]
+jobs:
+  build-prod:
+    runs-on: [self-hosted, ci-runner-jk]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and push runwal-dashboard:prod
+        run: |
+          docker build -t acrlcpub.azurecr.io/runwal-dashboard:prod .
+          az acr login --name acrlcpub
+          docker push acrlcpub.azurecr.io/runwal-dashboard:prod
+  deploy-prod:
+    needs: build-prod
+    runs-on: [self-hosted, ci-runner-jk]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        run: |
+          kubectl config use-context lc-prod-ci-aks
+          kubectl apply -f deployment/kube/prod/namespace.yaml
+          kubectl apply -f deployment/kube/prod/config-map.yaml
+          kubectl apply -f deployment/kube/prod/server-deployment.yaml
+          kubectl apply -f deployment/kube/prod/service.yaml
+          kubectl apply -f deployment/kube/prod/ingress.yaml
+          kubectl -n client-dashboards rollout restart deployment/runwal-dashboard

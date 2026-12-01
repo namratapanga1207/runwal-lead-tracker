@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: runwal-dashboard-config
+  namespace: client-dashboards
+data:
+  APP_URL: "https://runwal.limechat.ai"
+  HQ_EXTERNAL_DASHBOARD_LAUNCH_SECRET: ""

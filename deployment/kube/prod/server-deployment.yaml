@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: runwal-dashboard
+  namespace: client-dashboards
+  labels:
+    app: runwal-dashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: runwal-dashboard
+  template:
+    metadata:
+      labels:
+        app: runwal-dashboard
+    spec:
+      containers:
+        - name: runwal-dashboard
+          image: acrlcpub.azurecr.io/runwal-dashboard:prod
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: runwal-dashboard-config
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10

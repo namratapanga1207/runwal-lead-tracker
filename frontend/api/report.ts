@@ -1,4 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { DASHBOARD_ACCOUNT_IDS, DASHBOARD_KEY } from "../dashboard-accounts";
+import { LAUNCH_COOKIE, launchAuthRequired, verifyLaunchToken } from "../hq-launch-core";
+
 import { executeMetabaseQuery } from "./metabase.js";
 import {
   PROJECT_ALIASES,
@@ -278,10 +281,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "GET") return res.status(405).json({ detail: "Method not allowed" });
 
-  const expectedPassword = process.env.DASHBOARD_PASSWORD || "L!M3CH@T4767";
-  const provided = String(req.headers["x-dashboard-password"] || "");
-  if (provided !== expectedPassword) {
-    return res.status(401).json({ detail: "Unauthorized" });
+  if (launchAuthRequired()) {
+    const cookieHeader = String(req.headers.cookie || "");
+    const match = cookieHeader.split(";").map((p) => p.trim()).find((p) => p.startsWith(LAUNCH_COOKIE + "="));
+    const token = match ? match.slice(LAUNCH_COOKIE.length + 1) : "";
+    const verified = verifyLaunchToken(token, DASHBOARD_KEY, [...DASHBOARD_ACCOUNT_IDS]);
+    if (!verified.ok) {
+      return res.status(401).json({ detail: "Open this dashboard from LimeChat HQ" });
+    }
+  } else {
+    const expectedPassword = process.env.DASHBOARD_PASSWORD || "L!M3CH@T4767";
+    const provided = String(req.headers["x-dashboard-password"] || "");
+    if (provided !== expectedPassword) {
+      return res.status(401).json({ detail: "Unauthorized" });
+    }
   }
 
   const startDate = String(req.query.start_date || "");

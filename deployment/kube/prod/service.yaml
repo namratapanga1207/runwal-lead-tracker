@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: runwal-dashboard-service
+  namespace: client-dashboards
+spec:
+  selector:
+    app: runwal-dashboard
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

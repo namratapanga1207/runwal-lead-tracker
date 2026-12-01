@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: runwal-dashboard-ingress
+  namespace: client-dashboards
+  annotations:
+    cert-manager.io/cluster-issuer: le-az-http-certissuer-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - runwal.limechat.ai
+      secretName: runwal-dashboard-tls
+  rules:
+    - host: runwal.limechat.ai
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: runwal-dashboard-service
+                port:
+                  name: http
