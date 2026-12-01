@@ -88,9 +88,15 @@ type Report = {
   users: UserRow[];
 };
 
-// Prefer same-origin `/api/*` (Vercel + AKS). Ignore suspended Render hosts baked into old env.
-const rawApiBase = (import.meta.env.VITE_API_BASE_URL || "").trim();
-const API_BASE = /onrender\.com/i.test(rawApiBase) ? "" : rawApiBase;
+/** Same-origin `/api/*` on Vercel/AKS. Ignore Render, localhost, and empty Vite env. */
+function resolveApiBase(): string {
+  const raw = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/$/, "");
+  if (!raw) return "";
+  if (/onrender\.com/i.test(raw)) return "";
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(raw)) return "";
+  return raw;
+}
+const API_BASE = resolveApiBase();
 const DASHBOARD_PASSWORD = "L!M3CH@T4767";
 const AUTH_STORAGE_KEY = "runwal_dashboard_auth";
 
