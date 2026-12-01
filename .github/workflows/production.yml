@@ -1,8 +1,9 @@
 name: Production Deploy
 
-# Manual until personal repos can use LimeChat ci-runner-jk / ACR.
-# Vercel (or Render) remains the live client path; HQ EXTERNAL_DASHBOARD_URL_* can point there.
+# LimeChat AKS (*.limechat.ai). Vercel/Render are not the production client path.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
