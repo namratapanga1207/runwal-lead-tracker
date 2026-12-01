@@ -5,4 +5,4 @@ metadata:
   namespace: client-dashboards
 data:
   APP_URL: "https://runwal.limechat.ai"
-  HQ_EXTERNAL_DASHBOARD_LAUNCH_SECRET: ""
+  HQ_EXTERNAL_DASHBOARD_LAUNCH_SECRET: "w3SGLrecAOVZLriKKhoaCUGLMIC5N18IGN/7VRmNx9htAohq1gNjQ4IhvAJihINs"
