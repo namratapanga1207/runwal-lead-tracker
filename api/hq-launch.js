@@ -15,14 +15,22 @@ function b64url(buf) {
 }
 
 function verify(token, sec) {
+  if (!token || token.length > 8192) return null;
   const parts = token.split(".");
   if (parts.length !== 3) return null;
   const [h, p, s] = parts;
   const expected = createHmac("sha256", sec).update(`${h}.${p}`).digest();
   const actual = Buffer.from(s, "base64url");
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
-  const payload = JSON.parse(Buffer.from(p, "base64url").toString("utf8"));
-  if (payload.iss !== ISSUER || payload.aud !== AUDIENCE || payload.dash !== DASHBOARD_KEY) return null;
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(p, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (payload.v !== 1 || payload.iss !== ISSUER || payload.aud !== AUDIENCE || payload.dash !== DASHBOARD_KEY) {
+    return null;
+  }
   const accounts = (payload.accounts || []).filter((id) => ACCOUNT_IDS.includes(id));
   if (!accounts.length) return null;
   return { email: String(payload.email || ""), accounts };
